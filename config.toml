@@ -1,0 +1,66 @@
+# arXivSignal configuration. Ships with the Lambda package; edit, then redeploy.
+# Secrets and contact details never go here: see the environment variables in README.md.
+
+[models]
+screen    = "claude-haiku-5-5"   # filter stage 3 and cluster digests
+state     = "claude-opus-5-5"    # daily field-state update and weekly deep pass
+chat      = "claude-haiku-5-5"   # default chat tier
+synthesis = "claude-sonnet-5-5"  # cross-source chat questions
+embedding = "cohere.embed-v4:0"  # Bedrock; the M2 retrieval eval may switch this
+
+[budget]
+analysis_monthly_usd   = 100.0   # hard cap on field-state analysis
+public_chat_daily_usd  = 1.0     # past this, public chat answers search-only until midnight ET
+
+[sources.arxiv]
+feed_url     = "https://rss.arxiv.org/rss/"
+min_interval = "3s"              # arXiv terms: at most one request every 3 seconds, one at a time
+
+[sources.sec]
+min_interval = "150ms"           # SEC fair access: at most 10 requests per second
+# The SEC requires a User-Agent with a contact address. Set SEC_USER_AGENT in the
+# environment, e.g. "arXivSignal you@example.com". It is never committed.
+
+# ---------------------------------------------------------------- interest profiles
+# Each profile is a field to track. `description` and `examples` are embedded and used for
+# filter stage 2 (similarity), so write them the way the papers you want are written.
+# Patent CPC prefixes and Form D industry groups gate stage 1 for those sources.
+
+[[profiles]]
+id          = "ai-inference"
+name        = "AI inference and efficiency"
+description = """
+Making large neural networks cheaper and faster to run: quantization, sparsity and pruning,
+speculative and parallel decoding, KV-cache compression, attention kernels, serving systems and
+batching, distillation into smaller models, and hardware-aware model design for inference."""
+arxiv_categories = ["cs.LG", "cs.CL", "cs.AR", "cs.DC", "cs.PF"]
+cpc_prefixes     = ["G06N3", "G06N20", "G06F9/50", "G06F15/78"]
+formd_industries = ["Computers", "Other Technology"]
+keywords_any     = ["inference", "quantiz", "speculative decoding", "kv cache", "kv-cache", "serving", "distillation", "sparsity", "pruning", "throughput", "latency"]
+keywords_none    = []
+
+[[profiles]]
+id          = "robotics"
+name        = "Robotics and embodied AI"
+description = """
+Robots that learn to act in the physical world: robot foundation models and vision-language-action
+policies, imitation and reinforcement learning for manipulation and locomotion, humanoids, dexterous
+hands, sim-to-real transfer, and robot hardware, actuators and tactile sensing."""
+arxiv_categories = ["cs.RO", "cs.LG", "cs.CV", "cs.AI"]
+cpc_prefixes     = ["B25J", "G05D1", "B62D57", "G05B19"]
+formd_industries = ["Other Technology", "Computers"]
+keywords_any     = ["robot", "manipulation", "locomotion", "humanoid", "embodied", "grasp", "dexterous", "sim-to-real", "policy"]
+keywords_none    = []
+
+[[profiles]]
+id          = "semiconductors"
+name        = "Chips and semiconductors"
+description = """
+Computing hardware and how it is made: AI accelerators and chip architecture, memory and
+interconnect (HBM, chiplets, optical I/O), advanced packaging, lithography and fabrication process,
+new transistor and device types, and hardware-software co-design for machine learning workloads."""
+arxiv_categories = ["cs.AR", "cs.ET", "eess.SP", "physics.app-ph"]
+cpc_prefixes     = ["H01L", "H10B", "H10D", "G03F", "G06F15/78"]
+formd_industries = ["Other Technology", "Computers"]
+keywords_any     = ["accelerator", "chip", "chiplet", "hbm", "packaging", "lithograph", "transistor", "fpga", "asic", "interconnect", "photonic"]
+keywords_none    = []

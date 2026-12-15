@@ -1,0 +1,24 @@
+# Build output
+/bin/
+/build/
+
+# Local data and state (the cloud copy is the source of truth once deployed)
+/data/
+
+# Secrets and per-machine settings
+.env
+*.local.toml
+.claude/settings.local.json
+
+# Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/*.tfplan
+
+# Web
+web/node_modules/
+web/dist/
+
+.DS_Store
